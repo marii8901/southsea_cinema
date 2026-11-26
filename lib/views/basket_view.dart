@@ -92,6 +92,15 @@ class _BasketViewState extends State<BasketView> {
                     style: TextStyle(color: Colors.white)),
               ),
             ],
+            if (_confirmationMessage.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  _confirmationMessage,
+                  style: const TextStyle(color: cinemaBrand, fontSize: 16),
+                ),
+              ),
+            const Divider(color: Colors.white24),
             const Divider(color: Colors.white24),
             const Text('PAST BOOKINGS',
                 style: TextStyle(color: Colors.white, fontSize: 18)),
