@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
+import 'package:southsea_cinema/database/cinema_db.dart';
+import 'package:southsea_cinema/models/booking.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 
@@ -12,164 +14,97 @@ class BasketView extends StatefulWidget {
 
 class _BasketViewState extends State<BasketView> {
   String _confirmationMessage = '';
+  List<Booking> _bookings = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBookings();
+  }
+
+  Future<void> _loadBookings() async {
+    final rows = await CinemaDatabase.instance.getAllBookings();
+    if (!mounted) return;
+    setState(() => _bookings = rows);
+  }
+
+  Future<void> _checkout(BasketRepository cart, List items) async {
+    final number = await CinemaDatabase.instance.getNextBookingNumber();
+    final summary = items.map((m) => '1 x ${m.title}').join(', ');
+    final now = DateTime.now();
+    final date = '${now.day}/${now.month}/${now.year} ${now.hour}:${now.minute}';
+
+    await CinemaDatabase.instance.insertBooking(
+      Booking(
+        bookingNumber: number,
+        summary: summary,
+        total: cart.getTotalDue(),
+        date: date,
+      ),
+    );
+    cart.clear();
+    await _loadBookings();
+
+    if (!mounted) return;
+    setState(() => _confirmationMessage = 'Booking $number saved');
+  }
 
   @override
   Widget build(BuildContext context) {
     final cart = BasketRepository.instance;
     final items = cart.getItems();
 
-    late Widget content;
-
-    if (items.isEmpty) {
-      if (_confirmationMessage.isNotEmpty) {
-        content = Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'Your basket is empty.',
-              style: TextStyle(color: Colors.white, fontSize: 18),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              _confirmationMessage,
-              style: const TextStyle(
-                color: cinemaBrand,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        );
-      } else {
-        content = const Center(
-          child: Text(
-            'Your basket is empty.',
-            style: TextStyle(color: Colors.white, fontSize: 18),
-          ),
-        );
-      }
-    } else {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'MY ORDER',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 16),
-          ...items.asMap().entries.map((entry) {
-            final index = entry.key;
-            final movie = entry.value;
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0),
-              child: Row(
-                children: [
-                  const Expanded(
-                    flex: 2,
-                    child: Text(
-                      '1 Ticket',
-                      style: TextStyle(
-                        color: cinemaBrand,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 4,
-                    child: Text(
-                      '${movie.title}\n${movie.screeningTime}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Text(
-                      movie.formattedPrice,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.delete, color: cinemaBrand),
-                    onPressed: () {
-                      setState(() {
-                        cart.removeItem(index);
-                      });
-                    },
-                  ),
-                ],
-              ),
-            );
-          }),
-          const Divider(color: Colors.white24),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Total Due',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Text(
-                '£${cart.getTotalDue().toStringAsFixed(2)}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: cinemaBrand),
-                  onPressed: () => setState(() {}),
-                  child: const Text('UPDATE ORDER',
-                      style: TextStyle(color: Colors.white)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: cinemaBrand),
-                  onPressed: () {
-                    setState(() {
-                      cart.clear();
-                      _confirmationMessage = 'Thank you for your order!';
-                    });
-                  },
-                  child: const Text('BUY TICKETS',
-                      style: TextStyle(color: Colors.white)),
-                ),
-              ),
-            ],
-          ),
-        ],
-      );
-    }
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(appTitle, style: cinemaHeaderStyle),
-      ),
+      appBar: AppBar(title: const Text(appTitle, style: cinemaHeaderStyle)),
       drawer: const NavDrawer(),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: content,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (items.isEmpty) ...[
+              const Text('Your basket is empty.',
+                  style: TextStyle(color: Colors.white, fontSize: 18)),
+              if (_confirmationMessage.isNotEmpty)
+                Text(_confirmationMessage,
+                    style: const TextStyle(color: cinemaBrand, fontSize: 16)),
+            ] else ...[
+              const Text('MY ORDER',
+                  style: TextStyle(color: Colors.white, fontSize: 18)),
+              ...items.asMap().entries.map((e) => ListTile(
+                    title: Text('1 x ${e.value.title}',
+                        style: const TextStyle(color: Colors.white)),
+                    subtitle: Text(e.value.screeningTime,
+                        style: const TextStyle(color: Colors.white70)),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete, color: cinemaBrand),
+                      onPressed: () =>
+                          setState(() => cart.removeItem(e.key)),
+                    ),
+                  )),
+              Text('Total Due: £${cart.getTotalDue().toStringAsFixed(2)}',
+                  style: const TextStyle(color: Colors.white, fontSize: 18)),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: cinemaBrand),
+                onPressed: () => _checkout(cart, items),
+                child: const Text('BUY TICKETS',
+                    style: TextStyle(color: Colors.white)),
+              ),
+            ],
+            const Divider(color: Colors.white24),
+            const Text('PAST BOOKINGS',
+                style: TextStyle(color: Colors.white, fontSize: 18)),
+            if (_bookings.isEmpty)
+              const Text('No past bookings yet.',
+                  style: TextStyle(color: Colors.white70))
+            else
+              ..._bookings.map((b) => Text(
+                    '#${b.bookingNumber} - ${b.summary} (£${b.total.toStringAsFixed(2)})',
+                    style: const TextStyle(color: Colors.white),
+                  )),
+          ],
+        ),
       ),
     );
   }
