@@ -24,14 +24,16 @@ class NavDrawer extends StatelessWidget {
                   Expanded(
                     child: Text(
                       appTitle,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      style: TextStyle(
+                        color: colorScheme.onSurface,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: cinemaBrand),
+                    icon: Icon(Icons.close, color: cinemaBrand),
                     onPressed: () {
                       Navigator.pop(context);
                     },
@@ -39,9 +41,21 @@ class NavDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            const DrawerTile(title: 'Home', route: '/'),
-            const DrawerTile(title: 'My Basket', route: '/basket'),
-            const DrawerTile(title: 'My Settings', route: '/settings'),
+            const DrawerTile(
+              title: 'Home',
+              route: '/',
+              icon: Icons.home,
+            ),
+            const DrawerTile(
+              title: 'My Basket',
+              route: '/basket',
+              icon: Icons.shopping_basket,
+            ),
+            const DrawerTile(
+              title: 'My Settings',
+              route: '/settings',
+              icon: Icons.settings,
+            ),
           ],
         ),
       ),
@@ -52,13 +66,29 @@ class NavDrawer extends StatelessWidget {
 class DrawerTile extends StatelessWidget {
   final String title;
   final String? route;
+  final IconData icon;
 
-  const DrawerTile({super.key, required this.title, this.route});
+  const DrawerTile({
+    super.key,
+    required this.title,
+    required this.icon,
+    this.route,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return ListTile(
-      title: Text(title),
+      leading: Icon(icon, color: cinemaBrand),
+      title: Text(
+        title,
+        style: TextStyle(
+          color: colorScheme.onSurface,
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
       onTap: () {
         Navigator.pop(context);
         if (route != null) {

@@ -15,15 +15,31 @@ class SettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDarkMode = themeMode == ThemeMode.dark;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(appTitle)),
+      appBar: AppBar(
+        title: Text(
+          appTitle,
+          style: TextStyle(
+            color: colorScheme.onSurface,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
       drawer: const NavDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           SwitchListTile(
-            title: const Text('Dark mode'),
+            title: Text(
+              'Dark mode',
+              style: TextStyle(
+                color: colorScheme.onSurface,
+                fontSize: 16,
+              ),
+            ),
             value: isDarkMode,
             onChanged: (bool value) {
               onThemeModeChanged(value ? ThemeMode.dark : ThemeMode.light);

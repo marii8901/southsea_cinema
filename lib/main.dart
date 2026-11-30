@@ -57,8 +57,18 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
         scaffoldBackgroundColor: const Color(0xFFF5F7FA),
         colorScheme: ColorScheme.fromSeed(
           seedColor: cinemaBrand,
+          brightness: Brightness.light,
           primary: cinemaBrand,
           surface: Colors.white,
+          onSurface: Colors.black87,
+        ),
+        textTheme: ThemeData.light().textTheme.apply(
+          bodyColor: Colors.black87,
+          displayColor: Colors.black87,
+        ),
+        listTileTheme: const ListTileThemeData(
+          textColor: Colors.black87,
+          iconColor: cinemaBrand,
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.white,
@@ -76,13 +86,28 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
         scaffoldBackgroundColor: cinemaBackground,
         colorScheme: ColorScheme.fromSeed(
           seedColor: cinemaBrand,
+          brightness: Brightness.dark,
           primary: cinemaBrand,
           surface: cinemaSurface,
+          onSurface: Colors.white,
+        ),
+        textTheme: ThemeData.dark().textTheme.apply(
+          bodyColor: Colors.white,
+          displayColor: Colors.white,
+        ),
+        listTileTheme: const ListTileThemeData(
+          textColor: Colors.white,
+          iconColor: cinemaBrand,
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: cinemaSurface,
+          foregroundColor: Colors.white,
           iconTheme: IconThemeData(color: cinemaBrand),
-          titleTextStyle: cinemaHeaderStyle,
+          titleTextStyle: TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
           elevation: 0,
         ),
       ),
