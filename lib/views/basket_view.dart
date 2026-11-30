@@ -54,9 +54,10 @@ class _BasketViewState extends State<BasketView> {
   Widget build(BuildContext context) {
     final cart = BasketRepository.instance;
     final items = cart.getItems();
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(appTitle, style: cinemaHeaderStyle)),
+      appBar: AppBar(title: const Text(appTitle)),
       drawer: const NavDrawer(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -64,32 +65,40 @@ class _BasketViewState extends State<BasketView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (items.isEmpty) ...[
-              const Text('Your basket is empty.',
-                  style: TextStyle(color: Colors.white, fontSize: 18)),
+              Text('Your basket is empty.', style: textTheme.titleMedium),
               if (_confirmationMessage.isNotEmpty)
-                Text(_confirmationMessage,
-                    style: const TextStyle(color: cinemaBrand, fontSize: 16)),
+                Text(
+                  _confirmationMessage,
+                  style: textTheme.bodyLarge?.copyWith(color: cinemaBrand),
+                ),
             ] else ...[
-              const Text('MY ORDER',
-                  style: TextStyle(color: Colors.white, fontSize: 18)),
+              Text('MY ORDER', style: textTheme.titleMedium),
               ...items.asMap().entries.map((e) => ListTile(
-                    title: Text('1 x ${e.value.title}',
-                        style: const TextStyle(color: Colors.white)),
-                    subtitle: Text(e.value.screeningTime,
-                        style: const TextStyle(color: Colors.white70)),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('1 x ${e.value.title}', style: textTheme.bodyLarge),
+                    subtitle: Text(
+                      e.value.screeningTime,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                     trailing: IconButton(
                       icon: const Icon(Icons.delete, color: cinemaBrand),
                       onPressed: () => setState(() => cart.removeItem(e.key)),
                     ),
                   )),
-              Text('Total Due: £${cart.getTotalDue().toStringAsFixed(2)}',
-                  style: const TextStyle(color: Colors.white, fontSize: 18)),
+              Text(
+                'Total Due: £${cart.getTotalDue().toStringAsFixed(2)}',
+                style: textTheme.titleMedium,
+              ),
               const SizedBox(height: 12),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: cinemaBrand),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: cinemaBrand,
+                  foregroundColor: Colors.white,
+                ),
                 onPressed: () => _checkout(cart, items),
-                child: const Text('BUY TICKETS',
-                    style: TextStyle(color: Colors.white)),
+                child: const Text('BUY TICKETS'),
               ),
             ],
             if (_confirmationMessage.isNotEmpty)
@@ -97,20 +106,23 @@ class _BasketViewState extends State<BasketView> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   _confirmationMessage,
-                  style: const TextStyle(color: cinemaBrand, fontSize: 16),
+                  style: textTheme.bodyLarge?.copyWith(color: cinemaBrand),
                 ),
               ),
-            const Divider(color: Colors.white24),
-            const Divider(color: Colors.white24),
-            const Text('PAST BOOKINGS',
-                style: TextStyle(color: Colors.white, fontSize: 18)),
+            const Divider(),
+            const Divider(),
+            Text('PAST BOOKINGS', style: textTheme.titleMedium),
             if (_bookings.isEmpty)
-              const Text('No past bookings yet.',
-                  style: TextStyle(color: Colors.white70))
+              Text(
+                'No past bookings yet.',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              )
             else
               ..._bookings.map((b) => Text(
                     '#${b.bookingNumber} - ${b.summary} (£${b.total.toStringAsFixed(2)})',
-                    style: const TextStyle(color: Colors.white),
+                    style: textTheme.bodyMedium,
                   )),
           ],
         ),
