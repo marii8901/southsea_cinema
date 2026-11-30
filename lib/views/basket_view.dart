@@ -32,7 +32,8 @@ class _BasketViewState extends State<BasketView> {
     final number = await CinemaDatabase.instance.getNextBookingNumber();
     final summary = items.map((m) => '1 x ${m.title}').join(', ');
     final now = DateTime.now();
-    final date = '${now.day}/${now.month}/${now.year} ${now.hour}:${now.minute}';
+    final date =
+        '${now.day}/${now.month}/${now.year} ${now.hour}:${now.minute}';
 
     await CinemaDatabase.instance.insertBooking(
       Booking(
@@ -78,8 +79,7 @@ class _BasketViewState extends State<BasketView> {
                         style: const TextStyle(color: Colors.white70)),
                     trailing: IconButton(
                       icon: const Icon(Icons.delete, color: cinemaBrand),
-                      onPressed: () =>
-                          setState(() => cart.removeItem(e.key)),
+                      onPressed: () => setState(() => cart.removeItem(e.key)),
                     ),
                   )),
               Text('Total Due: £${cart.getTotalDue().toStringAsFixed(2)}',

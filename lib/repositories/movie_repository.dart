@@ -22,7 +22,6 @@ class MovieRepository {
     return loadedMovies;
   }
 
-
   List<Movie> getMovies() {
     final List<Movie>? cachedMovies = _cachedMovies;
     if (cachedMovies != null) {
