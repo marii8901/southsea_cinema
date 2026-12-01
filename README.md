@@ -37,6 +37,7 @@ flutter pub get
 ```
 
 ## Run on Android
+
 ![Screenshot of mobile app](images/mobile_app.png)
 List available Android devices and emulators:
 
