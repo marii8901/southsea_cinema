@@ -5,6 +5,9 @@ A Flutter mobile app for browsing Southsea Cinema films, selecting ticket bookin
 ## Implemented Features
 
 - Browse the available film catalogue loaded from `assets/data/movies.json`.
+
+![A pic of my menu](images/step1_create_fork.png)
+
 - View film details, screening times, age ratings, prices, and poster images.
 - Add tickets to the basket.
 - Review basket items and remove tickets.
@@ -34,7 +37,7 @@ flutter pub get
 ```
 
 ## Run on Android
-
+![Screenshot of mobile app](images/mobile_app.png)
 List available Android devices and emulators:
 
 ```bash
